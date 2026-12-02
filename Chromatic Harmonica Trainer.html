@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>半音阶口琴课 Chromatic Harmonica Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#15100c;--glow:#3b2514;--panel:#211a14;--ink:#f3e7d3;--mut:#a8977f;--amber:#e3a93f;--cool:#8fb3a6;--line:#3a2e24;--chipcur:#e3a93f22;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5eee1;--glow:#ead9bd;--panel:#fcf7ee;--ink:#2a2018;--mut:#7a6a56;--amber:#a8620f;--cool:#3d7a68;--line:#dccdb4;--chipcur:#a8620f1c;color-scheme:light}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 520px at 50% -8%,var(--glow),transparent 65%),var(--bg);color:var(--ink);font:400 16px/1.6 "DM Sans","PingFang SC","Noto Sans SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px}
+h1{margin:0;font:italic 600 clamp(30px,6vw,46px)/1.05 "Cormorant Garamond","Noto Serif SC","Songti SC",serif;letter-spacing:.01em}
+header p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--mut);padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.lang button.act{background:var(--amber);color:#1a1209;font-weight:600}
+nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.pill{flex:none;display:flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:12px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.pill i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--amber)}
+.pill.act{border-color:var(--amber);color:var(--ink);background:var(--chipcur)}
+.pill.ok::after{content:"✓";color:var(--cool);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-top:6px}
+h2{margin:0 0 6px;font:600 clamp(24px,4vw,32px)/1.2 "Cormorant Garamond","Noto Serif SC","Songti SC",serif}
+.card>p{margin:0 0 16px;color:var(--mut);max-width:62ch;font-family:"DM Sans","PingFang SC","Noto Sans SC",sans-serif}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;flex-direction:column;align-items:center;min-width:48px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;transition:opacity .2s}
+.chip b{font:600 20px/1.2 "Cormorant Garamond",serif}
+.chip small{font-size:12px;color:var(--mut)}
+.chip.cur{border-color:var(--amber);background:var(--chipcur)}
+.chip.ok{opacity:.35}
+.status{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:14px;min-height:24px;color:var(--mut)}
+#msg{color:var(--amber)}
+#done{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#done b{font:600 22px "Cormorant Garamond","Noto Serif SC",serif;color:var(--cool)}
+.btn{background:var(--amber);color:#1a1209;border:0;border-radius:10px;padding:8px 18px;font:600 14px "DM Sans","PingFang SC",sans-serif;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:26px 0 4px}
+.slide{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:9px 16px;font:500 15px "DM Sans","PingFang SC",sans-serif;cursor:pointer}
+.slide::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--mut);transition:.15s}
+.slide[aria-pressed="true"]{border-color:var(--amber)}
+.slide[aria-pressed="true"]::before{background:var(--amber);border-color:var(--amber);box-shadow:0 0 12px var(--amber)}
+.controls small{color:var(--mut);font-size:13px}
+.seg{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.seg div{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--mut);padding:5px 13px;font:inherit;cursor:pointer}
+.seg button.act{background:var(--line);color:var(--ink)}
+.scroller{overflow-x:auto;padding:12px 2px 22px}
+.harp{position:relative;display:flex;gap:6px;min-width:660px;padding:34px 16px 16px;border-radius:20px;background:linear-gradient(180deg,#ddd6ca,#aaa195 46%,#d1c9bc 54%,#8c8479);box-shadow:0 24px 50px #0009,inset 0 1px 0 #fffa,inset 0 -2px 0 #0004}
+.harp::before{content:"Chromatic";position:absolute;top:7px;left:20px;font:italic 600 15px "Cormorant Garamond",serif;color:#473f35;text-shadow:0 1px 0 #fff8}
+.col{flex:1;min-width:44px;display:flex;flex-direction:column;gap:6px}
+.col:nth-child(4n+1):not(:first-child){margin-left:12px}
+.hn{text-align:center;font:600 12px "DM Sans",sans-serif;color:#3d352c;font-style:normal}
+.cell{height:80px;border-radius:9px;border:1px solid #0007;background:linear-gradient(#1b1410,#0c0907);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 16px "DM Sans",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .12s,box-shadow .12s}
+.cell .ar{font-size:13px;line-height:1}
+.cell.b .ar{color:var(--amber)}.cell.d .ar{color:var(--cool)}
+.cell.sh b{color:var(--amber)}
+.cell u{display:block;width:calc(16% + 70%*var(--lv,.65));height:3px;margin-top:3px;border-radius:2px;background:var(--mut);opacity:.55;transition:width .15s}
+.cell.on{background:linear-gradient(#45290f,#1d1007);box-shadow:inset 0 0 22px #e3a93f66,0 0 0 1px var(--amber);box-shadow:inset 0 0 calc(8px + 28px*var(--lv,.65)) color-mix(in srgb,var(--amber) calc(25% + 60%*var(--lv,.65)),transparent),0 0 0 1px var(--amber)}
+.cell.on u{background:var(--amber);opacity:1}
+.seg.dy{margin-left:auto}#lseg{margin-left:0}
+.cell.target{animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--amber),0 0 20px #e3a93fa0}}
+.cell:focus-visible,.pill:focus-visible,.btn:focus-visible,.slide:focus-visible,.lang button:focus-visible,.seg button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.scroller{padding:22px 6px 48px}
+.harp{transform:perspective(1300px) rotateX(14deg);transform-origin:50% 100%;box-shadow:0 1px 0 #81796d,0 2px 0 #746c61,0 3px 0 #686056,0 4px 0 #5a534a,0 5px 0 #4b453e,0 6px 0 #3d3833,0 34px 38px -12px #000c}
+.harp::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 28%,#fff5 40%,transparent 52%,transparent 68%,#fff2 76%,transparent 86%)}
+.cell{box-shadow:inset 0 4px 8px #000d,inset 0 -1px 0 #ffffff1f,0 1px 0 #fff7;transition:background .12s,box-shadow .12s,transform .12s}
+.cell.on{transform:translateY(2px) scale(.985)}
+.sb{position:absolute;top:7px;right:22px;width:58px;height:18px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(#f3eee6,#b9b1a5 55%,#8f877b);box-shadow:0 2px 0 #5d564d,0 4px 6px #0006,inset 0 1px 0 #fff;transition:transform .12s,box-shadow .12s}
+.sb::before{content:"";width:7px;height:7px;border-radius:50%;background:#6a6258;box-shadow:inset 0 1px 1px #0008}
+.harp[data-s="1"] .sb{transform:translateY(2px);box-shadow:0 0 0 #5d564d,0 1px 2px #0006,inset 0 2px 3px #0005;background:linear-gradient(#b7afa3,#9a9285)}
+.harp[data-s="1"] .sb::before{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.cell{position:relative}
+.cell.hit::after{content:"";position:absolute;inset:-1px;border-radius:9px;border:2px solid var(--amber);pointer-events:none;animation:ring .55s ease-out forwards}
+@keyframes ring{from{opacity:.95;transform:scale(1)}to{opacity:0;transform:scale(1.3)}}
+.chip.hit{border-color:var(--amber);background:var(--chipcur);box-shadow:0 0 16px var(--chipcur);animation:tap .35s ease-out}
+@keyframes tap{35%{transform:scale(.9)}100%{transform:scale(1)}}
+.demo{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn.run{background:none;border:1px solid var(--amber);color:var(--amber)}
+@media (prefers-reduced-motion:reduce){.cell.hit::after,.chip.hit{animation:none}}
+.cell{background:linear-gradient(#7a6551,#4f4034);border-color:#2a2119;color:#fff6e4;font-size:18px}
+.cell.b .ar{color:#ffc766}.cell.d .ar{color:#a9e0cf}
+.cell.sh b{color:#ffd47f}
+.cell u{background:#f0e4cf;opacity:.65}
+.cell.on{background:linear-gradient(#f4c468,#d08a2c);color:#1a1209}
+.cell.on .ar,.cell.on b,.cell.on.sh b{color:#1a1209}
+.cell.on u{background:#1a1209;opacity:.8}
+.harp{gap:18px}
+.grp{flex:1;display:flex;flex-direction:column;gap:8px}
+.gr{display:flex;gap:6px}
+.rg{display:block;margin:0 6px;padding-top:5px;border-top:2px solid #5e574d66;text-align:center;font:600 13px "DM Sans","PingFang SC","Noto Sans SC",sans-serif;font-style:normal;color:#40382f;text-shadow:0 1px 0 #fff8}
+#lseg{margin-left:auto}
+.cell u{width:34%}
+.cell.on u{width:calc(16% + 70%*var(--lv,.65))}
+.cell::before{content:"p";position:absolute;left:8px;top:5px;font:italic 600 12px "Cormorant Garamond",serif;opacity:.5}
+.cell u::after{content:"f";position:absolute;left:8px;bottom:4px;font:italic 600 12px "Cormorant Garamond",serif;opacity:.5}
+.jn{position:relative;display:inline-block;margin:14px 0 6px}
+.jn::before,.jn::after{content:"";position:absolute;left:0;right:0;background:radial-gradient(circle at 50% 3px,currentColor 2px,transparent 2.6px) 0 0/100% 6px repeat-y}
+.jn::before{bottom:100%;margin-bottom:1px;height:calc(var(--u,0)*6px)}
+.jn::after{top:100%;margin-top:1px;height:calc(var(--b,0)*6px)}
+.cell .ar{font-size:11.5px;font-weight:600;letter-spacing:.02em;margin-top:3px;white-space:nowrap}
+.cell::before{left:5px;top:3px;font-size:11px}
+.cell u::after{left:5px;bottom:3px;font-size:11px}
+.chip{min-width:60px}
+.bd{font-style:normal;font-weight:600;font-size:12px;border-radius:999px;padding:1px 9px;margin-top:3px;white-space:nowrap}
+.bd.b{background:#e3a93f26;color:var(--amber)}
+.bd.d{background:#8fb3a62e;color:var(--cool)}
+.ip{margin-bottom:14px}
+.ir{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#ttl,#key,#jt{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit}
+#ttl{flex:1;min-width:160px}
+#jt{width:100%;resize:vertical;line-height:1.6}
+.hint{margin:6px 0;color:var(--mut);font-size:13px}
+.legend{color:var(--mut);font-size:13px;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.cell.target{animation:none;box-shadow:0 0 0 2px var(--amber)}}
+@media (max-width:560px){.card{padding:18px}.seg{margin-left:0}}
+:root{--bg:#0a0a0a;--glow:#0a0a0a;--panel:#0a0a0a;--ink:#f4f4f4;--mut:#8f8f8f;--amber:#f4f4f4;--cool:#f4f4f4;--line:#2c2c2c;--chipcur:transparent}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f6f4;--glow:#f6f6f4;--panel:#f6f6f4;--ink:#0b0b0b;--mut:#6a6a6a;--amber:#0b0b0b;--cool:#0b0b0b;--line:#d6d6d3;--chipcur:transparent}}
+body{background:var(--bg)}
+.wrap{max-width:1120px;padding:30px 24px 72px}
+header{align-items:flex-end;padding-bottom:20px;border-bottom:1px solid var(--ink);margin-bottom:0}
+h1{font:italic 500 clamp(36px,7.5vw,68px)/.95 "Cormorant Garamond","Noto Serif SC","Songti SC",serif;letter-spacing:-.01em}
+header p{margin:10px 0 0;font-size:14px}
+.lang{border:0;gap:4px}
+.lang button{padding:4px 8px;border-radius:0;border-bottom:1px solid transparent}
+.lang button.act{background:none;color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+nav{gap:0;border-bottom:1px solid var(--line);padding:0}
+.pill{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:14px 0;margin:0 26px -1px 0}
+.pill i{color:var(--mut)}
+.pill.act{background:none;border-bottom-color:var(--ink);color:var(--ink)}
+.pill.act i{color:var(--ink)}
+.pill:hover{color:var(--ink)}
+.card{background:none;border:0;border-radius:0;padding:0;margin:0}
+.card:not(.ip){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:64px;align-content:start;padding:28px 0 12px}
+.card:not(.ip)>*{grid-column:1}
+.card:not(.ip)::before{content:attr(data-n);grid-column:1;font:italic 500 clamp(72px,11vw,140px)/.85 "Cormorant Garamond",serif;color:transparent;-webkit-text-stroke:1px var(--ink);margin:0 0 6px -4px}
+#chips{grid-column:2;grid-row:1/span 7;align-self:start;gap:0;padding-top:14px}
+h2{font:500 clamp(30px,4.6vw,50px)/1.05 "Cormorant Garamond","Noto Serif SC","Songti SC",serif;letter-spacing:-.01em;margin:0 0 14px}
+.card>p{font-size:15px;max-width:46ch}
+.chip{border-radius:0;margin:-1px 0 0 -1px;min-width:66px;padding:10px}
+.chip b{font:500 26px/1.1 "Cormorant Garamond",serif}
+.chip.cur,.chip.hit{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none}
+.chip.cur small,.chip.hit small{color:inherit;opacity:.7}
+.chip.ok{opacity:.3}
+.bd.b{background:var(--ink);color:var(--bg)}
+.bd.d{background:none;color:var(--ink);border:1px solid var(--ink);padding:0 8px}
+.chip.cur .bd.b,.chip.hit .bd.b{background:var(--bg);color:var(--ink)}
+.chip.cur .bd.d,.chip.hit .bd.d{border-color:var(--bg);color:var(--bg)}
+.btn{background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 20px}
+.btn.ghost,.btn.run{background:none;color:var(--ink);border:1px solid var(--ink)}
+.demo{margin-top:22px}
+.status{flex-direction:column;align-items:flex-start;gap:4px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+#msg{color:var(--ink);font-weight:500}
+.controls{margin:48px 0 4px;padding-top:20px;border-top:1px solid var(--ink)}
+.slide{background:none;border:1px solid var(--ink);border-radius:999px}
+.slide[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.slide[aria-pressed="true"]::before{background:var(--bg);border-color:var(--bg);box-shadow:none}
+.seg div{border-color:var(--ink)}
+.seg button.act{background:var(--ink);color:var(--bg)}
+.legend{margin-top:6px}
+.card.ip{padding:26px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin:0 0 8px}
+.ip h2{font-size:28px}
+#ttl,#key,#jt{background:transparent;border:1px solid var(--ink);border-radius:8px}
+.harp{background:linear-gradient(180deg,#f4f4f4,#bcbcbc 46%,#e6e6e6 54%,#999);box-shadow:0 1px 0 #8c8c8c,0 2px 0 #7d7d7d,0 3px 0 #6e6e6e,0 4px 0 #5f5f5f,0 5px 0 #505050,0 6px 0 #414141,0 34px 38px -12px rgba(0,0,0,.45)}
+.harp::before{color:#4d4d4d;text-shadow:0 1px 0 #fff9}
+.hn{color:#3a3a3a}
+.rg{color:#3a3a3a;border-top-color:#3a3a3a66;text-shadow:0 1px 0 #fff9}
+.cell{background:linear-gradient(#fff,#ececec);border:1px solid #000a;color:#0b0b0b;box-shadow:inset 0 -3px 0 #0002,0 1px 0 #fff9}
+.cell.d{background:linear-gradient(#e0e0e0,#c9c9c9)}
+.cell.b .ar,.cell.d .ar{color:#0b0b0b}
+.cell.sh b{color:#0b0b0b;font-style:italic}
+.cell u{background:#0b0b0b;opacity:.3}
+.cell:not(.on):hover{filter:brightness(.96)}
+.cell.on{background:#0b0b0b;color:#fff;box-shadow:inset 0 0 calc(8px + 26px*var(--lv,.65)) #ffffff40,0 0 0 1px #000}
+.cell.on .ar,.cell.on b,.cell.on.sh b{color:#fff}
+.cell.on u{background:#fff;opacity:.9}
+@keyframes pulse{50%{box-shadow:0 0 0 3px #0b0b0b,0 0 0 6px #ffffffb0}}
+.sb{background:linear-gradient(#fafafa,#bdbdbd 55%,#8e8e8e);box-shadow:0 2px 0 #5a5a5a,0 4px 6px #0005,inset 0 1px 0 #fff}
+.sb::before{background:#8a8a8a}
+.harp[data-s="1"] .sb{background:linear-gradient(#b4b4b4,#969696)}
+.harp[data-s="1"] .sb::before{background:#0b0b0b;box-shadow:none}
+@media (max-width:860px){.card:not(.ip){display:block}#chips{margin:22px 0 4px;padding-top:0}.card:not(.ip)::before{display:block;font-size:84px}}
+.wrap{max-width:none;padding:16px clamp(16px,3vw,44px) 48px;transition:margin-left .25s ease}
+header{justify-content:flex-start;align-items:center;gap:14px;padding-bottom:14px;margin-bottom:14px}
+h1{font-size:clamp(24px,3vw,34px)}
+header p{display:none}
+#mb{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--ink);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+#mb i{display:block;width:16px;height:1.5px;background:var(--ink)}
+#side{position:fixed;z-index:30;top:0;bottom:0;left:0;width:min(300px,86vw);background:var(--bg);border-right:1px solid var(--ink);display:flex;flex-direction:column;overflow-y:auto;transform:translateX(-102%);transition:transform .25s ease;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px))}
+body.so #side{transform:none}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#sbrand{font:italic 600 26px "Cormorant Garamond","Noto Serif SC",serif}
+#sx{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+#side nav{flex-direction:column;overflow:visible;border:0;padding:0}
+#side .pill{width:100%;margin:0;padding:11px 8px;gap:12px;text-align:left;border-bottom:1px solid var(--line)}
+#side .pill i{min-width:22px}
+#side .pill.ok::after{margin-left:auto}
+#side .pill.act{background:var(--ink);color:var(--bg);border-bottom-color:var(--ink)}
+#side .pill.act i,#side .pill.act::after{color:var(--bg)}
+#side #imp{margin-top:10px;border:1px dashed var(--ink)}
+.sset{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:20px;padding-top:18px;border-top:1px solid var(--ink)}
+.sset .seg{margin:0}
+#scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+body.so #scrim{opacity:1;pointer-events:auto}
+@media (min-width:1000px){body.so .wrap{margin-left:300px}#scrim{display:none}#side{width:300px}}
+.card:not(.ip){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t d" "p p" "c c" "s s" "x x";column-gap:20px;padding:0}
+.card:not(.ip)::before{display:none}
+#lt{grid-area:t;font-size:clamp(26px,3.4vw,40px);margin:0;align-self:center}
+.card:not(.ip)>.demo{grid-area:d;margin:0;align-self:center}
+#ld{grid-area:p;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;margin:8px 0 14px;max-width:none}
+#ld.open{display:block;overflow:visible}
+#chips{grid-area:c;display:flex;flex-wrap:nowrap;overflow-x:auto;position:relative;padding:4px 0 10px;margin:0;scrollbar-width:thin}
+.chip{flex:none}
+.card:not(.ip)>.status{grid-area:s;flex-direction:row;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:10px}
+#done{grid-area:x}
+@media (max-width:860px){.card:not(.ip){display:grid}.card:not(.ip)::before{display:none}#chips{margin:0;padding-top:4px}}
+.harp{min-width:600px}
+.cell{height:clamp(78px,11.5vh,120px);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.controls{justify-content:center;margin:2px 0 0;padding-top:0;border-top:0}
+</style>
+</head>
+<body>
+<aside id="side" aria-label="Menu"><div class="sh"><span id="sbrand"></span><button id="sx" aria-label="Close menu">‹</button></div><nav id="nav"></nav><div class="sset" id="sset"></div></aside>
+<div id="scrim"></div>
+<div class="wrap">
+<header><button id="mb" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button><div><h1 id="brand"></h1><p id="sub"></p></div><div class="lang"><button data-l="zh">中文</button><button data-l="en">EN</button></div></header>
+<section class="card ip" id="ip" hidden>
+<h2 id="iph"></h2>
+<div class="ir"><input id="ttl" maxlength="40"><select id="key"></select></div>
+<textarea id="jt" rows="4" spellcheck="false"></textarea>
+<p class="hint" id="ih"></p>
+<div class="ir"><label class="btn ghost" id="phl" hidden><input type="file" id="ph" hidden><span id="pht"></span></label><button class="btn ghost" id="rc" hidden></button><button class="btn" id="mk"></button></div>
+<p class="hint" id="im" aria-live="polite"></p>
+</section>
+<section class="card">
+<h2 id="lt"></h2><p id="ld"></p><div id="chips"></div>
+<div class="demo"><button class="btn" id="dm"></button><button class="btn ghost" id="sp"></button><button class="btn ghost" id="del" hidden></button></div>
+<div class="status"><span id="prog"></span><span id="msg" aria-live="polite"></span></div>
+<div id="done" hidden><b id="dt"></b><button class="btn" id="nx"></button><button class="btn ghost" id="rs"></button></div>
+</section>
+<div class="controls">
+<button class="slide" id="sl" aria-pressed="false"></button><small id="sltip"></small>
+<div class="seg" id="lseg"><span id="lbl"></span><div><button data-m="nn"></button><button data-m="jp"></button><button data-m="jr"></button></div></div>
+</div>
+<div class="scroller" id="sc"><div class="harp" id="harp"><span class="sb" aria-hidden="true"></span></div></div>
+<div class="legend" id="lg"></div>
+</div>
+<script>
+const T={zh:{brand:"半音阶口琴课",sub:"12 孔 C 调，从第一个音开始",slide:"滑键",tip:"点击切换，电脑上可按住 Shift",lbl:"标注",nn:"音名",jp:"简谱",jr:"简谱（按音区）",prog:"进度",play:"吹响发光的那个音",needS:"这个音要按下滑键",noS:"这个音要松开滑键",retry:"找发光的格子再试一次",done:"本课完成",next:"下一课",again:"重练",lg:"↑ 吹气　↓ 吸气　每 4 孔为一个八度，按键上半部分轻、下半部分重",dl:"力度",dp:"轻 p",dm:"中",df:"重 f",needP:"这个音要轻一点：点按键上半部分（p）",needF:"这个音要重一点：点按键下半部分（f）",demo:"▶ 示范播放",stop:"■ 停止",spd:"速度",watch:"示范中，注意看孔位和滑键",bl:"吹",dr:"吸",hole:"孔 ",reg:["低音区 1–4","中音区 5–8","高音区 9–12"],imp:"导入简谱",iph:"导入简谱，自动生成课程",ttlp:"曲名（可不填）",jtp:"在这里粘贴或输入简谱，例如：1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -",ih:"写法：数字 1–7 表示音高，0 是休止，用空格分隔；高八度在数字后加 '，低八度加 ,；升号写在数字前（#4），降号如 b7。节奏、小节线和横线会被忽略，节奏暂时按均匀处理。",mk:"生成课程",pic:"上传简谱图片",rc:"识别图片",rcing:"识别中，请稍等…",rcok:"识别完成，可能有错，请检查上面的文字再生成课程。",rcf:"识别失败，请换一张更清晰的图片，或直接输入文字。",unk:"文字里还有 ? 标记，请先改成数字。",emp:"没有找到音符，请检查输入。",rng:"音域超出 12 孔口琴的范围，请检查调号或八度标记。",del:"删除此谱",ls:"课程"},
+en:{brand:"Chromatic Harmonica Studio",sub:"12 holes in C, one note at a time",slide:"Slide",tip:"Tap to toggle, or hold Shift on a keyboard",lbl:"Labels",nn:"Notes",jp:"Numbers",jr:"Numbers (by zone)",prog:"Progress",play:"Play the glowing note",needS:"This note needs the slide pressed in",noS:"This note needs the slide released",retry:"Find the glowing slot and try again",done:"Lesson complete",next:"Next lesson",again:"Practice again",lg:"↑ blow　↓ draw　every 4 holes make an octave; the upper part of a key is soft, the lower part strong",dl:"Breath",dp:"Soft p",dm:"Medium",df:"Strong f",needP:"Play this one softly: press the upper part of the key (p)",needF:"Play this one firmly: press the lower part of the key (f)",demo:"▶ Play demo",stop:"■ Stop",spd:"Speed",watch:"Demo playing: watch the holes and the slide",bl:"Blow",dr:"Draw",hole:"Hole ",reg:["Low 1–4","Middle 5–8","High 9–12"],imp:"Import score",iph:"Import a numbered score and build a lesson",ttlp:"Title (optional)",jtp:"Paste or type the score, e.g. 1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -",ih:"Format: digits 1–7 are pitches, 0 is a rest, separated by spaces. Add ' after a digit for a higher octave and , for a lower one; write sharps before the digit (#4) and flats like b7. Rhythm, bar lines and dashes are ignored for now.",mk:"Build lesson",pic:"Upload a score image",rc:"Read the image",rcing:"Reading the image…",rcok:"Done. It may contain mistakes, so check the text above before building.",rcf:"Could not read the image. Try a clearer picture, or type the score.",unk:"The text still contains ? marks; replace them with digits.",emp:"No notes found. Please check the input.",rng:"The range is beyond a 12-hole harmonica. Check the key or octave marks.",del:"Delete this score",ls:"Lessons"}};
+const LS=[
+{t:{zh:"认识口琴排列",en:"Know the layout"},d:{zh:"12 个孔分成三组，每 4 孔是一个八度：吹出 C E G C，吸出 D F A B，然后整组重复。先依次吹响每个八度的起点，孔 1、5、9，再到最高的孔 12。",en:"The 12 holes form three groups of four, each one an octave. Blow gives C E G C, draw gives D F A B, then the pattern repeats. Blow the start of each octave, holes 1, 5 and 9, then the top, hole 12."},s:"1b 5b 9b 12b"},
+{t:{zh:"吹与吸",en:"Blow and draw"},d:{zh:"每个孔里藏着两个音：呼气是一个，吸气是另一个。从孔 1 走到孔 4，先吹后吸，感受气息方向带来的变化。",en:"Every hole holds two notes: one on the breath out, one on the breath in. Walk from hole 1 to hole 4, blowing then drawing, and feel how the direction changes the note."},s:"1b 1d 2b 2d 3b 3d 4b 4d"},
+{t:{zh:"轻音与重音",en:"Soft and strong"},d:{zh:"同一个音，气息轻一点或重一点，听起来完全不同：轻吹柔和、偏暗，重吹响亮、明亮。点按键的上半部分是轻（p），下半部分是重（f），中间是适中。先用轻 p 吹一组，再用重 f 吹同样的音。",en:"The same note sounds different with a lighter or firmer breath: softer and darker, or louder and brighter. Press the upper part of a key for soft (p) and the lower part for strong (f); the middle is in between. Play a group softly, then play the same notes strongly."},s:"1bp 1dp 2bp 2dp 1bf 1df 2bf 2df"},
+{t:{zh:"C 大调音阶",en:"C major scale"},d:{zh:"不用滑键，就能吹出 do re mi fa sol la ti do。注意孔 4：先吸出 ti，再吹出高音 do。",en:"No slide needed for do re mi fa sol la ti do. At hole 4, draw first for ti, then blow for the high do."},s:"1b 1d 2b 2d 3b 3d 4d 4b"},
+{t:{zh:"滑键，升半音",en:"The slide, a half step up"},d:{zh:"按下滑键，每个音都会升高半音，这就是半音阶口琴的特别之处。点上方的“滑键”按钮切换状态，再吹吸同一个孔，听听 C 变成 C♯。",en:"Press the slide and every note rises a half step, which is what makes the instrument chromatic. Toggle the Slide button above, then play the same hole and hear C become C♯."},s:"1b 1b' 1d 1d' 2d 2d'"},
+{t:{zh:"半音阶上行",en:"A chromatic run"},d:{zh:"把自然音和滑键音串起来：C C♯ D D♯ E F F♯ G，每个半音都走一遍。",en:"Link natural notes and slide notes: C C♯ D D♯ E F F♯ G, every half step in turn."},s:"1b 1b' 1d 1d' 2b 2d 2d' 3b"},
+{t:{zh:"第一首曲子：欢乐颂",en:"Your first tune: Ode to Joy"},d:{zh:"贝多芬《欢乐颂》的主题，全部用自然音，不需要滑键。每个音都要在下一个音之前吹清楚。",en:"The theme from Beethoven’s Ode to Joy, played entirely on natural notes. Let each note sound clearly before moving to the next."},s:"2b 2b 2d 3b 3b 2d 2b 1d 1b 1b 1d 2b 2b 1d 1d"},
+{t:{zh:"三个八度音阶",en:"Three-octave scale"},d:{zh:"把三个音区连起来，从孔 1 一路吹到孔 12，C 大调上行三个八度。孔 4 和孔 5 吹出的都是 C（孔 8 和孔 9 同理），这里我们从孔 5 的 C 接着往上走。",en:"Join the three registers and play from hole 1 up to hole 12, a C major scale across three octaves. Holes 4 and 5 both blow C (so do holes 8 and 9); here we continue upward from the C on hole 5."},s:"1b 1d 2b 2d 3b 3d 4d 5b 5d 6b 6d 7b 7d 8d 9b 9d 10b 10d 11b 11d 12d 12b"},
+{t:{zh:"完整的歌：平安夜",en:"A complete song: Silent Night"},d:{zh:"一首完整的歌，音域自然地在低音区和中音区之间往返：第二句升到中音区，中间两句回到低音区，最后一句再次升上去，最终落回最低的 C。全部是自然音，不需要滑键。这里先熟悉每个音的位置，节奏可以自己对着歌慢慢找。",en:"A complete song whose range moves naturally between the low and middle registers: the second phrase climbs into the middle register, the next two settle back low, and the last phrase rises again before landing on the lowest C. All natural notes, no slide needed. Learn where each note lives first; you can find the rhythm by singing along slowly."},s:"3b 3d 3b 2b 3b 3d 3b 2b 5d 5d 4d 5b 5b 3b 3d 3d 5b 4d 3d 3b 3d 3b 2b 3d 3d 5b 4d 3d 3b 3d 3b 2b 5d 5d 6d 5d 4d 5b 6b 5b 3b 2b 3b 2d 1d 1b"}];
+const P=/^(\d+)([bd])(')?([pf])?$/;
+LS.forEach(l=>l.q=l.s.split(" ").map(x=>{const m=x.match(P);return{h:+m[1],d:m[2],s:!!m[3],v:m[4]}}));
+const NN=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],JP=["1","1","2","2","3","4","4","5","5","6","6","7"];
+const BL=[0,4,7,12],DR=[2,5,9,11];
+const midi=(h,d,s)=>60+12*((h-1)>>2)+(d==="b"?BL:DR)[(h-1)%4]+(s?1:0);
+const SH=[0,1,0,1,0,0,1,0,1,0,1,0],lab=m=>{if(mode==="nn")return NN[m%12];const r=(m/12|0)-(mode==="jr"?6:5);return (SH[m%12]?"♯":"")+`<span class="jn" style="--u:${Math.max(0,r)};--b:${Math.max(0,-r)}">${JP[m%12]}</span>`};
+const $=s=>document.querySelector(s);
+let lang="zh",mode="nn",slide=false,li=0,si=0,done=[];const LV={p:.3,m:.65,f:1};let dyn="m";let demo=false,dp=-1,dtimer=null,cur=null,spd=1,pre={s:false,d:"m"};let customs=[];
+try{const s=JSON.parse(localStorage.getItem("hcs2")||"{}");if(s.lang)lang=s.lang;if(Array.isArray(s.done))done=s.done;if(Array.isArray(s.custom))customs=s.custom.filter(c=>c&&typeof c.text==="string")}catch(e){}
+const save=()=>{try{localStorage.setItem("hcs2",JSON.stringify({lang,done,custom:customs}))}catch(e){}};
+let ac,master;
+function ensure(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.55;const c=ac.createDynamicsCompressor();c.threshold.value=-6;c.ratio.value=3;master.connect(c);c.connect(ac.destination)}if(ac.state==="suspended")ac.resume()}
+function play(m,d,L){ensure();const f=440*2**((m-69)/12),t=ac.currentTime,g=ac.createGain(),lp=ac.createBiquadFilter(),g2=ac.createGain(),a=ac.createOscillator(),b=ac.createOscillator();
+lp.type="lowpass";lp.frequency.value=Math.min(f*(2+4*L),d==="b"?4200:3000);lp.Q.value=.8;
+a.type="sawtooth";b.type="square";a.frequency.value=f;b.frequency.value=f*1.004;g2.gain.value=.3;
+a.connect(lp);b.connect(g2);g2.connect(lp);lp.connect(g);g.connect(master);
+g.gain.setValueAtTime(0,t);const pk=.04+.34*L**1.3,at=.09-.05*L;g.gain.linearRampToValueAtTime(pk,t+at);g.gain.setTargetAtTime(pk*.75,t+at,.4);
+a.start(t);b.start(t);
+return()=>{const n=ac.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.setTargetAtTime(0,n,.06);a.stop(n+.4);b.stop(n+.4)}}
+function build(){const h=$("#harp");const g=[0,1,2].map(()=>{const e=document.createElement("div");e.className="grp";e.innerHTML=`<div class="gr"></div><em class="rg"></em>`;h.append(e);return e.firstChild});for(let i=1;i<=12;i++){const c=document.createElement("div");c.className="col";c.id="c"+i;c.innerHTML=`<i class="hn">${i}</i>`;["b","d"].forEach(d=>{const b=document.createElement("button");b.className="cell "+d;b.dataset.h=i;b.dataset.d=d;b.innerHTML=`<span class="ar">${d==="b"?"↑":"↓"}</span><b></b><u></u>`;c.append(b)});g[(i-1)>>2].append(c)}}
+const active=new Map();
+$("#harp").addEventListener("pointerdown",e=>{const b=e.target.closest(".cell");if(!b)return;e.preventDefault();const h=+b.dataset.h,d=b.dataset.d,m=midi(h,d,slide),r=b.getBoundingClientRect(),fy=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),L=.2+.8*fy;dyn=fy<.33?"p":fy>.66?"f":"m";b.style.setProperty("--lv",L);b.classList.add("on");active.set(e.pointerId,{b,stop:play(m,d,L),t:performance.now()});check(h,d)});
+const rel=e=>{const a=active.get(e.pointerId);if(!a)return;active.delete(e.pointerId);setTimeout(()=>{a.stop();a.b.classList.remove("on")},Math.max(0,300-(performance.now()-a.t)))};
+document.addEventListener("pointerup",rel);document.addEventListener("pointercancel",rel);
+function check(h,d){if(demo)return;const q=LS[li].q;if(si>=q.length)return;const t=q[si];
+if(t.h===h&&t.d===d){if(t.s!==slide)msg(t.s?T[lang].needS:T[lang].noS);else if(t.v&&t.v!==dyn)msg(t.v==="p"?T[lang].needP:T[lang].needF);else{si++;msg("");if(si===q.length&&!done.includes(li)){done.push(li);save();nav()}upd()}}else msg(T[lang].retry)}
+const msg=s=>$("#msg").textContent=s;
+const desc=t=>T[lang].hole+t.h+" "+(t.d==="b"?T[lang].bl:T[lang].dr)+(t.s?" + "+T[lang].slide:"");
+function setSlide(v){slide=v;$("#sl").setAttribute("aria-pressed",v);$("#harp").dataset.s=v?1:0;labels()}
+function setDyn(v){dyn=v;document.documentElement.style.setProperty("--lv",LV[v]);document.querySelectorAll("#dyn button").forEach(b=>b.classList.toggle("act",b.dataset.v===v))}
+function labels(){document.querySelectorAll(".cell").forEach(c=>{c.querySelector("b").innerHTML=lab(midi(+c.dataset.h,c.dataset.d,slide));c.classList.toggle("sh",slide)});chips()}
+function chips(){const q=LS[li].q;$("#chips").innerHTML=q.map((t,i)=>`<div class="chip ${demo?(i===dp?"hit":i<dp?"ok":""):(i<si?"ok":i===si?"cur":"")}"><b>${lab(midi(t.h,t.d,t.s))}</b><small>${T[lang].hole}${t.h}</small><i class="bd ${t.d}">${t.d==="b"?"↑ "+T[lang].bl:"↓ "+T[lang].dr}</i>${t.s||t.v?`<small>${t.s?"◐ "+T[lang].slide:""}${t.s&&t.v?" ":""}${t.v||""}</small>`:""}</div>`).join("");const ch=$("#chips"),cc=ch.querySelector(".cur,.hit");if(cc)ch.scrollTo({left:cc.offsetLeft-ch.clientWidth/2+cc.offsetWidth/2,behavior:"smooth"})}
+function startDemo(){stopDemo(true);demo=true;pre={s:slide,d:dyn};document.querySelectorAll(".cell.target").forEach(c=>c.classList.remove("target"));$("#dm").textContent=T[lang].stop;$("#dm").classList.add("run");msg(T[lang].watch);demoStep(0)}
+function stopDemo(quiet){clearTimeout(dtimer);if(!demo)return;demo=false;dp=-1;if(cur){cur();cur=null}document.querySelectorAll(".cell").forEach(c=>c.classList.remove("on","hit"));setSlide(pre.s);setDyn(pre.d);$("#dm").textContent=T[lang].demo;$("#dm").classList.remove("run");if(!quiet){msg("");upd()}}
+function demoStep(i){const q=LS[li].q;if(i>=q.length){stopDemo();return}
+dp=i;const t=q[i],v=t.v||"m",m=midi(t.h,t.d,t.s),col=$("#c"+t.h),cell=col.querySelector("."+t.d),dur=700/spd;
+setSlide(t.s);setDyn(v);msg(desc(t));
+const sc=$("#sc");sc.scrollTo({left:col.offsetLeft-sc.clientWidth/2+col.offsetWidth/2,behavior:"smooth"});
+cell.style.setProperty("--lv",LV[v]);cell.classList.remove("hit");void cell.offsetWidth;cell.classList.add("on","hit");
+cur=play(m,t.d,LV[v]);
+dtimer=setTimeout(()=>{if(cur){cur();cur=null}cell.classList.remove("on");dtimer=setTimeout(()=>demoStep(i+1),dur*.3)},dur*.72)}
+function upd(){const q=LS[li].q,fin=si>=q.length;chips();$("#prog").textContent=`${T[lang].prog} ${Math.min(si,q.length)} / ${q.length}`;if(!fin&&!$("#msg").textContent)msg(T[lang].play+(lang==="zh"?"：":": ")+desc(q[si]));
+$("#done").hidden=!fin;if(fin)msg("");
+document.querySelectorAll(".cell.target").forEach(c=>c.classList.remove("target"));
+if(!fin){const t=q[si],col=$("#c"+t.h);col.querySelector("."+t.d).classList.add("target");const sc=$("#sc");sc.scrollTo({left:col.offsetLeft-sc.clientWidth/2+col.offsetWidth/2,behavior:"smooth"})}}
+function nav(){$("#nav").innerHTML=LS.map((l,i)=>`<button class="pill ${i===li?"act":""} ${done.includes(i)?"ok":""}" data-i="${i}"><i>${i+1}</i>${esc(l.t[lang])}</button>`).join("")+`<button class="pill" id="imp"><i>＋</i>${T[lang].imp}</button>`}
+function lesson(i){stopDemo(true);li=i;si=0;const l=LS[i];$("#del").hidden=l.ci===undefined;document.querySelector(".card:not(.ip)").dataset.n=String(i+1).padStart(2,"0");$("#lt").textContent=l.t[lang];$("#ld").textContent=l.d[lang];$("#ld").classList.remove("open");msg("");nav();upd()}
+function text(){const t=T[lang];document.documentElement.lang=lang;$("#brand").textContent=t.brand;$("#sub").textContent=t.sub;$("#sbrand").textContent=t.ls;$("#sl").textContent=t.slide;$("#sltip").textContent=t.tip;setDyn(dyn);$("#dm").textContent=demo?t.stop:t.demo;$("#sp").textContent=t.spd+" "+spd+"×";document.querySelectorAll(".rg").forEach((e,k)=>e.textContent=t.reg[k]);document.querySelectorAll(".cell").forEach(c=>c.querySelector(".ar").textContent=c.dataset.d==="b"?"↑ "+t.bl:"↓ "+t.dr);ipt(t);$("#lbl").textContent=t.lbl;
+document.querySelector('[data-m="nn"]').textContent=t.nn;document.querySelector('[data-m="jp"]').textContent=t.jp;document.querySelector('[data-m="jr"]').textContent=t.jr;$("#dt").textContent=t.done;$("#nx").textContent=t.next;$("#rs").textContent=t.again;$("#lg").textContent=t.lg;
+document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("act",b.dataset.l===lang));document.querySelectorAll("#lseg button").forEach(b=>b.classList.toggle("act",b.dataset.m===mode));lesson(li)}
+$("#nav").addEventListener("click",e=>{const b=e.target.closest(".pill");if(!b)return;if(b.id==="imp")$("#ip").hidden=!$("#ip").hidden;else lesson(+b.dataset.i);if(innerWidth<1000)setSide(false)});
+$(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(b){lang=b.dataset.l;save();text()}});
+$("#lseg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){mode=b.dataset.m;document.querySelectorAll("#lseg button").forEach(x=>x.classList.toggle("act",x===b));labels()}});
+$("#sl").addEventListener("click",()=>setSlide(!slide));document.querySelector(".sb").addEventListener("click",()=>setSlide(!slide));
+$("#nx").addEventListener("click",()=>lesson(Math.min(li+1,LS.length-1)));
+$("#rs").addEventListener("click",()=>lesson(li));
+$("#dm").addEventListener("click",()=>demo?stopDemo():startDemo());
+$("#sp").addEventListener("click",()=>{spd=spd===1?.6:1;$("#sp").textContent=T[lang].spd+" "+spd+"×"});
+document.addEventListener("keydown",e=>{if(e.key==="Shift"&&!e.repeat)setSlide(true)});
+document.addEventListener("keyup",e=>{if(e.key==="Shift")setSlide(false)});
+/*JP-START*/
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEYS=[["C",0],["D♭",1],["D",2],["E♭",3],["E",4],["F",5],["G♭",6],["G",7],["A♭",8],["A",9],["B♭",10],["B",11]],DEG=[0,2,4,5,7,9,11],CAND={};
+for(let h=1;h<=12;h++)for(const d of["b","d"])for(const s of[false,true]){const m=midi(h,d,s);(CAND[m]=CAND[m]||[]).push({h,d,s})}
+function pick(m,p){let b=null,bs=1e9;for(const x of CAND[m]){const k=(x.s?100:0)+(p?Math.abs(x.h-p.h)*3+(x.s!==p.s?1:0):x.h);if(k<bs){bs=k;b=x}}return b}
+function parseJP(txt,key){
+const t=String(txt).replace(/[’‘′˙]/g,"'").replace(/[＃♯]/g,"#").replace(/♭/g,"b").replace(/1\s*=\s*[A-Ga-g][#b]?/g," ").replace(/\b\d\s*\/\s*\d\b/g," ");
+if(/[?？]/.test(t))return{err:"unk"};
+const ns=[],re=/(#|b(?=\d))?([0-7])((?:'|\^|,|_)*)/g;let x;
+while((x=re.exec(t))){if(x[2]==="0")continue;const hi=(x[3].match(/['^]/g)||[]).length,lo=(x[3].match(/[,_]/g)||[]).length;ns.push(60+key+DEG[x[2]-1]+12*(hi-lo)+(x[1]==="#"?1:x[1]==="b"?-1:0))}
+if(!ns.length)return{err:"emp"};
+if(ns.length>300)ns.length=300;
+const mn=Math.min(...ns),mx=Math.max(...ns);let sh=0;
+if(mn<60)sh=Math.ceil((60-mn)/12)*12;else if(mx>97)sh=-Math.ceil((mx-97)/12)*12;
+if(mn+sh<60||mx+sh>97)return{err:"rng"};
+let p=null;const q=ns.map(m=>{p=pick(m+sh,p);return{h:p.h,d:p.d,s:p.s}});
+return{q,sh,n:q.length,sl:q.filter(z=>z.s).length}}
+/*JP-END*/
+const BASE=LS.length;let pf=null;
+function addLesson(c){const r=parseJP(c.text,c.key);if(r.err)return r;const k=(KEYS.find(a=>a[1]===c.key)||KEYS[0])[0],o=Math.abs(r.sh)/12;
+const zh=`自己导入的曲谱，共 ${r.n} 个音，调号 1=${k}。${r.sh?`为适合口琴音域，整体${r.sh>0?"升高":"降低"}了 ${o} 个八度。`:""}${r.sl?`其中 ${r.sl} 个音需要滑键。`:""}节奏暂时按均匀处理，先熟悉每个音的位置。`,
+en=`Your imported score: ${r.n} notes in 1=${k}. ${r.sh?`Shifted ${o} octave(s) ${r.sh>0?"up":"down"} to fit the harmonica. `:""}${r.sl?`${r.sl} notes need the slide. `:""}Rhythm is flattened for now; learn where each note lives first.`;
+return{lesson:{t:{zh:c.title||"我的曲谱",en:c.title||"My score"},d:{zh,en},q:r.q}}}
+customs=customs.filter(c=>{const r=addLesson(c);if(r.err)return false;r.lesson.ci=LS.length-BASE;LS.push(r.lesson);return true});
+function ipt(t){$("#iph").textContent=t.iph;$("#ttl").placeholder=t.ttlp;$("#jt").placeholder=t.jtp;$("#ih").textContent=t.ih;$("#mk").textContent=t.mk;$("#pht").textContent=pf?pf.name:t.pic;$("#rc").textContent=t.rc;$("#del").textContent=t.del;const k=$("#key"),v=k.value||"0";k.innerHTML=KEYS.map(a=>`<option value="${a[1]}">1=${a[0]}</option>`).join("");k.value=v}
+const PROMPT=`这是一张简谱（数字谱）图片。请只识别主旋律，并严格按下面的纯文本格式输出，不要任何解释，不要代码块：
+第一行：KEY=调号，如 KEY=C、KEY=G、KEY=Bb（图片没标就写 KEY=C）
+第二行：TITLE=曲名（没有就写 TITLE=）
+第三行起：旋律，用空格分隔每个音，小节线写 |
+规则：数字 1-7 是音高，0 是休止；高八度在数字后加一个 '（高两个八度加两个），低八度在数字后加一个 ,；升号写在数字前面如 #4，降号如 b7；忽略节奏、时值线、延音线、附点和歌词；看不清的音写 ?`;
+function fill(txt){let key=0,ttl="";const body=[];for(const ln of String(txt).replace(/```/g,"").split("\n")){const m=ln.match(/^\s*KEY\s*=\s*([A-Ga-g])\s*([#b♯♭]?)/i);if(m){const n={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()];key=(n+(/[#♯]/.test(m[2])?1:/[b♭]/.test(m[2])?-1:0)+12)%12;continue}const t=ln.match(/^\s*TITLE\s*=\s*(.*)$/i);if(t){ttl=t[1].trim();continue}body.push(ln)}$("#jt").value=body.join("\n").trim();if(ttl&&!$("#ttl").value)$("#ttl").value=ttl;$("#key").value=key}
+const getSample=async()=>{try{return window.claude?await window.claude.use("sample"):null}catch(e){return null}};
+(async()=>{const sm=await getSample();if(!sm)return;try{const l=await sm.limits();if(l&&l.images){$("#phl").hidden=false;$("#ph").accept=l.images.mediaTypes.join(",")}}catch(e){}})();
+$("#ph").onchange=e=>{pf=e.target.files[0]||null;$("#rc").hidden=!pf;$("#pht").textContent=pf?pf.name:T[lang].pic};
+$("#rc").onclick=async()=>{const sm=await getSample();if(!sm||!pf)return;const b=$("#rc");b.disabled=true;$("#im").textContent=T[lang].rcing;try{const r=await sm(PROMPT,{images:pf,modelTier:"default",cache:false});fill(r.text);$("#im").textContent=T[lang].rcok}catch(e){$("#im").textContent=T[lang].rcf}finally{b.disabled=false}};
+$("#mk").onclick=()=>{const c={title:$("#ttl").value.trim(),text:$("#jt").value,key:+$("#key").value};const r=addLesson(c);if(r.err){$("#im").textContent=T[lang][r.err];return}r.lesson.ci=customs.length;customs.push(c);LS.push(r.lesson);save();$("#im").textContent="";$("#ip").hidden=true;lesson(LS.length-1)};
+$("#del").onclick=()=>{const c=LS[li].ci;if(c===undefined)return;customs.splice(c,1);LS.splice(BASE+c,1);LS.slice(BASE).forEach((l,i)=>l.ci=i);done=done.filter(x=>x!==BASE+c).map(x=>x>BASE+c?x-1:x);save();lesson(Math.max(0,BASE+c-1))};
+function setSide(o){document.body.classList.toggle("so",o);$("#mb").setAttribute("aria-expanded",o)}
+$("#sset").append($(".lang"),$("#lseg"),$("#sp"),$("#del"));$("#sc").after($(".controls"));
+$("#mb").onclick=()=>setSide(!document.body.classList.contains("so"));$("#sx").onclick=()=>setSide(false);$("#scrim").onclick=()=>setSide(false);$("#ld").onclick=()=>$("#ld").classList.toggle("open");
+setSide(innerWidth>=1000);
+build();text();labels();
+</script>
+</body>
+</html>
