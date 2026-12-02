@@ -4,11 +4,9 @@
 
 ## 预览
 
-| 桌面端 | 移动端 |
-| --- | --- |
-| ![桌面端界面](docs/screenshot-desktop.png) | ![移动端界面](docs/screenshot-mobile.png) |
+![桌面端界面](docs/screenshot-desktop.png)
 
-> 截图为页面默认深色主题下的首课界面。口琴区域在窄屏上可横向滚动。
+> 截图为页面默认深色主题下的首课界面。
 
 ## 功能
 
@@ -86,8 +84,7 @@ Chromatic Harmonica Trainer.html
 ├── Chromatic Harmonica Trainer.html   # 单文件应用（HTML + CSS + JS）
 ├── README.md
 └── docs/
-    ├── screenshot-desktop.png
-    └── screenshot-mobile.png
+    └── screenshot-desktop.png
 ```
 
 ## 说明与限制
